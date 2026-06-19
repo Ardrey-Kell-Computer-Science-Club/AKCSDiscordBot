@@ -1,9 +1,15 @@
 import "dotenv/config";
 import { Client, Events, GatewayIntentBits } from "discord.js";
 
+import build = require("./commands/build");
+
 const client = new Client({
 	intents: [GatewayIntentBits.Guilds],
 });
+
+const commands = new Map();
+
+commands.set(build.data.name,build);
 
 client.once(Events.ClientReady, (readyClient) => {
 	console.log(`Logged in as ${readyClient.user.tag}`);

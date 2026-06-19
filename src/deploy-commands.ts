@@ -4,6 +4,10 @@ import { REST, Routes, SlashCommandBuilder } from "discord.js";
 
 const commands = [
 	new SlashCommandBuilder()
+		.setName("build")
+		.setDescription("Building a CS Project. View the wiki"),
+
+	new SlashCommandBuilder()
 		.setName("hello")
 		.setDescription("Replies with Hello, World!"),
 
@@ -14,6 +18,12 @@ const commands = [
 	new SlashCommandBuilder()
 		.setName("hack")
 		.setDescription("View upcoming hackathons in the club"),
+
+	new SlashCommandBuilder()
+		.setName("build")
+		.setDescription(
+			"Help me build and contribute to the open source Ardrey Kell Computer Science ",
+		),
 
 	new SlashCommandBuilder()
 		.setName("ask")
