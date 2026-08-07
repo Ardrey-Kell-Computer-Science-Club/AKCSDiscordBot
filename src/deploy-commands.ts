@@ -1,60 +1,32 @@
-/** biome-ignore-all lint/style/noNonNullAssertion: <explanation> */
 import "dotenv/config";
-import { REST, Routes, SlashCommandBuilder } from "discord.js";
+import { REST, Routes } from "discord.js";
+import { commands } from "./commands";
 
-const commands = [
-	new SlashCommandBuilder()
-		.setName("build")
-		.setDescription("Building a CS Project. View the wiki"),
+const { TOKEN: token, CLIENT_ID: clientId, GUILD_ID: guildId } = process.env;
 
-	new SlashCommandBuilder()
-		.setName("hello")
-		.setDescription("Replies with Hello, World!"),
-
-	new SlashCommandBuilder()
-		.setName("events")
-		.setDescription("View upcoming events in the club"),
-
-	new SlashCommandBuilder()
-		.setName("hack")
-		.setDescription("View upcoming hackathons in the club"),
-
-	new SlashCommandBuilder()
-		.setName("build")
-		.setDescription(
-			"Help me build and contribute to the open source Ardrey Kell Computer Science ",
-		),
-
-	new SlashCommandBuilder()
-		.setName("ask")
-		.setDescription("Ask the AI a CS question")
-		.addStringOption((option) =>
-			option
-				.setName("question")
-				.setDescription("Your question")
-				.setRequired(true),
-		),
-].map((command) => command.toJSON());
-
-const rest = new REST({ version: "10" }).setToken(process.env.TOKEN!);
-
-async function deploy() {
-	try {
-		console.log("Registering the slash commands");
-		console.log("CLIENT_ID:", process.env.CLIENT_ID);
-		console.log("GUILD_ID:", process.env.GUILD_ID);
-		console.log("TOKEN starts with:", process.env.TOKEN?.slice(0, 10));
-
-		await rest.put(
-			Routes.applicationGuildCommands(
-				process.env.CLIENT_ID!,
-				process.env.GUILD_ID!,
-			),
-			{ body: commands },
-		);
-	} catch (error) {
-		console.error("Error occurred while registering slash commands:", error);
-	}
+if (!token || !clientId || !guildId) {
+	throw new Error(
+		"TOKEN, CLIENT_ID, and GUILD_ID are required. Copy .env.example to .env and fill them in.",
+	);
 }
 
-deploy();
+// The check above guarantees these values exist. New constants keep that fact
+// clear to TypeScript even inside the async function below.
+const botToken = token;
+const applicationId = clientId;
+const testServerId = guildId;
+
+const rest = new REST({ version: "10" }).setToken(botToken);
+
+async function deploy() {
+	console.log(`Registering ${commands.length} commands in test server ${testServerId}...`);
+	await rest.put(Routes.applicationGuildCommands(applicationId, testServerId), {
+		body: commands.map((command) => command.data.toJSON()),
+	});
+	console.log("Commands registered successfully.");
+}
+
+deploy().catch((error) => {
+	console.error("Could not register commands:", error);
+	process.exitCode = 1;
+});
